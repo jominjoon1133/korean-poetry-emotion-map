@@ -22,6 +22,7 @@ const canvas = get('art-canvas');
 let artKey;
 let importedURL;
 let mapDirty = true;
+let stopObservingMap;
 let readingDirty = false;
 let labFrame = 0;
 const escapeCharacters = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -383,7 +384,8 @@ function renderComparison() {
   get('heatmap').hidden = state.comparison !== 'heatmap';
   if (state.comparison === 'heatmap') renderHeatmap();
   else if (mapDirty) {
-    showMap(get('pca-map'), poems, results, state.poem.id);
+    stopObservingMap?.();
+    stopObservingMap = showMap(get('pca-map'), poems, results, state.poem.id);
     mapDirty = false;
   }
 }

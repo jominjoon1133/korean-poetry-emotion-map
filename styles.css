@@ -307,15 +307,21 @@ a { color: var(--accent); text-underline-offset: .22em; }
 .compare-controls button[aria-pressed="true"], .choice-group button[aria-pressed="true"] { border-color: var(--accent-dark); background: var(--accent-dark); color: white; }
 #compare-mode { margin: .6rem 0 .8rem; }
 #pca-map { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); column-gap: 1.5rem; }
-.pca-plot { position: relative; align-self: start; inline-size: 100%; aspect-ratio: 1; border: 1px solid var(--line); background: var(--paper); }
+.pca-plot { --pca-target-size: 26px; position: relative; align-self: start; inline-size: 100%; aspect-ratio: 1; border: 1px solid var(--line); background: var(--paper); }
 .pca-plot::before, .pca-plot::after { content: ""; position: absolute; background: var(--line); pointer-events: none; }
 .pca-plot::before { top: 50%; inset-inline: 0; height: 1px; }
 .pca-plot::after { left: 50%; inset-block: 0; width: 1px; }
 .pca-axis-x, .pca-axis-y { position: absolute; font-size: .75rem; color: var(--muted); padding-inline: .25rem; background: var(--paper); }
 .pca-axis-x { top: 50%; right: .3rem; }
 .pca-axis-y { left: 50%; top: .25rem; }
-.pca-point { position: absolute; z-index: 1; translate: -50% -50%; display: grid; place-items: center; min-width: 1.56rem; height: 1.56rem; border-radius: 50%; border: 1px solid var(--accent-dark); background: var(--paper); color: var(--accent-dark); padding: 0 .16rem; font-size: .74rem; font-weight: 700; }
-.pca-point[aria-current], .pca-point:hover, .pca-point:focus-visible { z-index: 2; color: white; background: var(--accent-dark); }
+.pca-location, .pca-point { position: absolute; translate: -50% -50%; border-radius: 50%; }
+.pca-location { width: 6px; height: 6px; background: var(--accent); pointer-events: none; }
+.pca-point { z-index: 1; display: grid; place-items: center; width: var(--pca-target-size); height: var(--pca-target-size); border: 1px solid var(--accent-dark); background: var(--paper); color: var(--accent-dark); padding: 0; font-size: .74rem; font-weight: 700; }
+.pca-group { border: 2px double var(--accent-dark); background: var(--pale); }
+.pca-point[aria-current], .pca-point[aria-expanded="true"], .pca-point:hover, .pca-point:focus-visible { z-index: 2; color: white; background: var(--accent-dark); }
+.pca-nearby { padding: .65rem .75rem; margin-top: .5rem; border: 1px solid var(--line); background: var(--paper); }
+.pca-nearby h3 { font-size: .95rem; color: var(--accent-dark); }
+.pca-nearby .pca-list button { min-height: 2.25rem; }
 .pca-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); list-style: none; padding: 0; margin: .75rem 0 0; gap: .28rem .48rem; align-content: start; }
 .pca-list button { display: block; text-align: left; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--accent-dark); font-size: .84rem; padding: .28rem 0; }
 .pca-list button:hover { text-decoration: underline; }
@@ -386,7 +392,7 @@ a { color: var(--accent); text-underline-offset: .22em; }
   .theme-arrow { transform: rotate(90deg); }
   .diagram-head, .evidence-rows li { grid-template-columns: minmax(0, 1fr) 1.4rem minmax(0, 1fr); }
   #pca-map { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: .5rem; }
-  .pca-plot { grid-row: auto; }
+  .pca-plot { --pca-target-size: 36px; }
   .pca-list { margin-top: 0; }
 }
 @media (max-width: 370px) {
