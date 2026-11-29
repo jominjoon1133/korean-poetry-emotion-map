@@ -25,6 +25,7 @@
         <button type="button" data-view="read" aria-current="page">작품 읽기</button>
         <button type="button" data-view="compare">15편 비교</button>
         <button type="button" data-view="input">내 시 분석</button>
+        <button type="button" data-view="lab">분석과 검증</button>
       </nav>
     </div>
   </header>
@@ -47,12 +48,30 @@
 
       <div id="reading" class="reading"></div>
 
-      <section class="lower-section" aria-labelledby="flow-title">
+      <div class="study-grid">
+        <section class="lower-section" aria-labelledby="profile-title">
+          <div class="section-heading">
+            <h2 id="profile-title" tabindex="-1">감정 프로필</h2>
+            <p id="profile-caption"></p>
+          </div>
+          <div id="profile-chart"></div>
+        </section>
+
+        <section class="lower-section" aria-labelledby="flow-title">
+          <div class="section-heading">
+            <h2 id="flow-title">행별 감정 흐름</h2>
+            <p id="flow-caption">막대를 선택하면 해당 행의 감지 근거가 열립니다.</p>
+          </div>
+          <div id="flow"></div>
+        </section>
+      </div>
+
+      <section class="lower-section" aria-labelledby="evidence-title">
         <div class="section-heading">
-          <h2 id="flow-title">행별 감정 흐름</h2>
-          <p id="flow-caption">막대를 선택하면 해당 행으로 이동합니다.</p>
+          <h2 id="evidence-title" tabindex="-1">시어에서 주제까지</h2>
+          <p>시어는 사전으로 감지하고, 주제와 행 해석은 원문을 읽고 작성했습니다.</p>
         </div>
-        <div id="flow"></div>
+        <div id="evidence-diagram"></div>
       </section>
 
       <section class="lower-section" aria-labelledby="recommend-title">
@@ -69,7 +88,13 @@
         <h2 id="compare-title" tabindex="-1">15편 감정 비교</h2>
         <p>감정별 비율을 비교하세요. 작품명을 누르면 해당 시를 읽을 수 있습니다.</p>
       </div>
-      <div id="heatmap"></div>
+      <div class="compare-controls" role="group" aria-label="비교 방식">
+        <button type="button" data-comparison="map" aria-pressed="true">PCA 감정 지도</button>
+        <button type="button" data-comparison="heatmap" aria-pressed="false">전체 히트맵</button>
+      </div>
+      <p id="compare-mode" class="secondary"></p>
+      <div id="pca-map"></div>
+      <div id="heatmap" hidden></div>
     </section>
 
     <section id="input-view" class="tool-view" aria-labelledby="input-title" hidden>
@@ -93,13 +118,75 @@
       </div>
     </section>
 
+    <section id="lab-view" class="tool-view" aria-labelledby="lab-title" hidden>
+      <div class="view-heading">
+        <h2 id="lab-title" tabindex="-1">분석과 검증</h2>
+        <p>사전의 계산과 원문을 읽은 해석을 비교합니다. <a href="#context-title">감정 오탐 비교로 이동</a></p>
+      </div>
+      <section class="lower-section" aria-labelledby="weight-title">
+        <div class="section-heading"><h3 id="weight-title">분석 가중치</h3><p id="weight-poem"></p></div>
+        <p id="weight-help">양쪽 점수를 정규화해 섞습니다. 원문의 밑줄과 행별 감지 횟수는 사전 결과를 보여줍니다.</p>
+        <div class="weight-controls">
+          <label for="lex-weight">사전 반영 비율</label>
+          <output id="weight-output" for="lex-weight"></output>
+          <input type="range" id="lex-weight" min="0" max="100" step="1" value="100" aria-describedby="weight-help">
+        </div>
+        <div class="choice-group" role="group" aria-label="가중치 프리셋">
+          <button type="button" data-weight="100">사전 100%</button>
+          <button type="button" data-weight="40">사전 40% · 해석 60%</button>
+          <button type="button" data-weight="0">해석 100%</button>
+        </div>
+        <div id="weight-results"></div>
+      </section>
+
+      <section class="lower-section" aria-labelledby="context-title">
+        <div class="section-heading"><h3 id="context-title">감정 오탐 비교</h3></div>
+        <p class="secondary">‘닭 우는 소리’에 한해 동물의 울음으로 처리하는 규칙을 시험합니다. 작품 읽기의 사전 결과는 그대로 확인할 수 있습니다.</p>
+        <div class="choice-group" role="group" aria-label="비교할 시구 선택">
+          <button type="button" data-context="gwangya" aria-pressed="true">광야 · 동물의 울음</button>
+          <button type="button" data-context="comfort" aria-pressed="false">위로 · 사람의 울음</button>
+        </div>
+        <div id="context-results"></div>
+      </section>
+    </section>
+
+    <dialog id="art-dialog" aria-labelledby="art-title">
+      <div class="dialog-heading">
+        <h2 id="art-title">감정 이미지</h2>
+        <form method="dialog"><button class="text-button" type="submit" autofocus>닫기</button></form>
+      </div>
+      <p id="art-mode" class="secondary"></p>
+      <div class="choice-group" role="group" aria-label="그림 만들기 방식">
+        <button type="button" data-art="canvas" aria-pressed="true">브라우저 시화</button>
+        <button type="button" data-art="prompt" aria-pressed="false">이미지 프롬프트</button>
+      </div>
+      <section id="art-canvas-view" aria-label="브라우저 시화">
+        <canvas id="art-canvas" width="800" height="660" role="img">감정 비율에서 만든 시화입니다.</canvas>
+        <p id="art-rule" class="secondary"></p>
+        <ul id="art-legend" class="legend" aria-label="시화에 반영된 감정"></ul>
+        <button id="art-save" class="primary-button" type="button">PNG 저장</button>
+      </section>
+      <section id="art-prompt-view" aria-label="외부 이미지 프롬프트" hidden>
+        <label for="art-prompt">작품의 구절과 감정 비율을 반영한 프롬프트</label>
+        <textarea id="art-prompt" rows="7" readonly></textarea>
+        <div class="choice-group">
+          <button id="art-copy" type="button">프롬프트 복사</button>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a>
+        </div>
+        <label for="art-upload">만든 이미지 가져오기 (PNG, JPEG, WebP)</label>
+        <input id="art-upload" type="file" accept="image/png,image/jpeg,image/webp">
+        <img id="art-import" alt="외부 도구에서 만든 감정 이미지" hidden>
+      </section>
+      <p id="art-status" role="status"></p>
+    </dialog>
+
     <noscript><p class="empty-note">시 분석 화면을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
   </main>
 
   <footer class="site-footer">
     <div class="frame">
       <h2>출처와 분석 기준</h2>
-      <p>작품별 채택 판본은 본문 아래에 표시합니다. 감정 비율은 사전에 등록한 시어의 등장 횟수로 계산합니다.</p>
+      <p>작품별 채택 판본은 본문 아래에 표시합니다. 사전 점수는 등록된 시어의 등장 횟수로 계산합니다. 해석 점수는 분석과 검증에서 확인할 수 있습니다.</p>
       <details>
         <summary>감정 범주 정의 9개</summary>
         <dl id="emotion-definitions"></dl>

@@ -98,7 +98,7 @@ const particles = '으로부터|에게서|께서는|으로는|으로도|에서�
 const matcher = new RegExp('(?<!' + unit + ')(?:' + alternatives + ')(?=(?:' + particles + ')?(?!' + unit + '))', 'gu');
 const emptyCounts = () => emotions.map(() => 0);
 
-export function analyze(text, id = 'custom') {
+export function analyze(text, id = 'custom', excludeHit = () => false) {
   const normalized = text.normalize('NFC').replace(/\r\n?/g, '\n');
   const totalCounts = emptyCounts();
   const lines = [];
@@ -116,7 +116,9 @@ export function analyze(text, id = 'custom') {
     const hits = [];
     for (const match of text.matchAll(matcher)) {
       const { index, term } = forms.get(normalizeForm(match[0]));
-      hits.push({ start: match.index, end: match.index + match[0].length, text: match[0], term, index });
+      const hit = { start: match.index, end: match.index + match[0].length, text: match[0], term, index };
+      if (excludeHit(text, hit)) continue;
+      hits.push(hit);
       counts[index] += 1;
       totalCounts[index] += 1;
     }
@@ -139,7 +141,7 @@ export function similarTo(result, poems, results) {
   const norm = Math.hypot(...result.vec);
   if (!norm) return [];
   return poems
-    .filter(poem => poem.id !== result.id && results.get(poem.id).total > 0)
+    .filter(poem => poem.id !== result.id && results.get(poem.id).leaders.length > 0)
     .map(poem => {
       const other = results.get(poem.id).vec;
       const dot = other.reduce((sum, value, index) => sum + value * result.vec[index], 0);
@@ -147,4 +149,97 @@ export function similarTo(result, poems, results) {
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
+}
+
+export function contextReview(text, id) {
+  return analyze(text, id, (line, hit) => {
+    if (hit.term !== '울다') return false;
+    for (const phrase of line.matchAll(/(?<![\p{L}\p{M}\p{N}])닭[ \t\u3000]+(우는)[ \t\u3000]+소리(?![\p{L}\p{M}\p{N}])/gu)) {
+      if (hit.start === phrase.index + phrase[0].indexOf(phrase[1])) return true;
+    }
+    return false;
+  });
+}
+
+function normalizeVector(vector) {
+  const sum = vector.reduce((total, value) => total + value, 0);
+  return sum ? vector.map(value => value / sum) : vector;
+}
+
+export function interpretationVector(notes) {
+  const strengths = emptyCounts();
+  for (const [, key, strength] of notes) {
+    const index = emotions.findIndex(emotion => emotion.k === key);
+    strengths[index] = Math.max(strengths[index], strength);
+  }
+  return normalizeVector(strengths);
+}
+
+export function blendResult(lexical, profile, lexicalWeight) {
+  if (!profile || lexicalWeight === 1) return lexical;
+  const vec = normalizeVector(lexical.vec.map((value, index) =>
+    value * lexicalWeight + profile[index] * (1 - lexicalWeight)));
+  const max = Math.max(...vec);
+  const leaders = max ? emotions.filter((_, index) => Math.abs(vec[index] - max) < 1e-10).map(emotion => emotion.k) : [];
+  return { ...lexical, vec, leaders, dominant: leaders[0] ?? null, method: 'hybrid' };
+}
+
+// Jacobi 회전으로 대칭 공분산 행렬의 직교 고유벡터를 구합니다.
+export function principalComponents(vectors) {
+  const width = vectors[0].length;
+  const center = Array.from({ length: width }, (_, index) =>
+    vectors.reduce((sum, vector) => sum + vector[index], 0) / vectors.length);
+  const samples = vectors.map(vector => vector.map((value, index) => value - center[index]));
+  const covariance = center.map((_, i) => center.map((_, j) =>
+    samples.reduce((sum, vector) => sum + vector[i] * vector[j], 0) / Math.max(1, samples.length - 1)));
+  const basis = center.map((_, i) => center.map((_, j) => Number(i === j)));
+
+  for (let step = 0; step < width * width * 12; step++) {
+    let p = 0;
+    let q = 1;
+    let largest = 0;
+    for (let i = 0; i < width; i++) {
+      for (let j = i + 1; j < width; j++) {
+        const magnitude = Math.abs(covariance[i][j]);
+        if (magnitude > largest) {
+          p = i;
+          q = j;
+          largest = magnitude;
+        }
+      }
+    }
+    if (largest < 1e-12) break;
+    const pp = covariance[p][p];
+    const qq = covariance[q][q];
+    const pq = covariance[p][q];
+    const angle = .5 * Math.atan2(2 * pq, qq - pp);
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    for (let i = 0; i < width; i++) {
+      if (i !== p && i !== q) {
+        const ip = covariance[i][p];
+        const iq = covariance[i][q];
+        covariance[i][p] = covariance[p][i] = c * ip - s * iq;
+        covariance[i][q] = covariance[q][i] = s * ip + c * iq;
+      }
+      const ip = basis[i][p];
+      const iq = basis[i][q];
+      basis[i][p] = c * ip - s * iq;
+      basis[i][q] = s * ip + c * iq;
+    }
+    covariance[p][p] = c * c * pp - 2 * c * s * pq + s * s * qq;
+    covariance[q][q] = s * s * pp + 2 * c * s * pq + c * c * qq;
+    covariance[p][q] = covariance[q][p] = 0;
+  }
+
+  const ordered = center.map((_, i) => ({ index: i, variance: Math.max(0, covariance[i][i]) }))
+    .sort((a, b) => b.variance - a.variance);
+  const totalVariance = ordered.reduce((sum, item) => sum + item.variance, 0);
+  const axes = ordered.slice(0, 2).map(({ index, variance }) => {
+    const loadings = basis.map(row => row[index]);
+    const strongest = loadings.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a);
+    return { variance: totalVariance ? variance / totalVariance : 0, loadings: strongest < 0 ? loadings.map(value => -value) : loadings };
+  });
+  return { axes, points: samples.map(vector =>
+    axes.map(axis => vector.reduce((sum, value, i) => sum + value * axis.loadings[i], 0))) };
 }
