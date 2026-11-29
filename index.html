@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="한국 근대시 15편의 원문과 행별 감정 분석을 함께 읽습니다.">
+  <meta name="color-scheme" content="light">
+  <title>시의 여백 · 한국 시 감정 분석</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>시의 여백</h1>
+          <p>한국 근대시의 시어와 감정을 읽습니다.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="화면 선택">
+        <button type="button" data-view="read" aria-current="page">작품 읽기</button>
+        <button type="button" data-view="compare">15편 비교</button>
+        <button type="button" data-view="input">내 시 분석</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="frame" tabindex="-1">
+    <p id="announcement" class="visually-hidden" role="status"></p>
+
+    <section id="read-view" aria-label="작품 읽기">
+      <section class="collection" aria-labelledby="collection-title">
+        <div class="collection-head">
+          <h2 id="collection-title">작품 목록 <span>15편</span></h2>
+          <div class="shelf-controls">
+            <button id="previous-poem" type="button" aria-label="이전 작품">이전</button>
+            <span id="shelf-position"></span>
+            <button id="next-poem" type="button" aria-label="다음 작품">다음</button>
+          </div>
+        </div>
+        <div id="poem-shelf" class="poem-shelf" role="group" aria-label="수록 작품"></div>
+      </section>
+
+      <div id="reading" class="reading"></div>
+
+      <section class="lower-section" aria-labelledby="flow-title">
+        <div class="section-heading">
+          <h2 id="flow-title">행별 감정 흐름</h2>
+          <p id="flow-caption">막대를 선택하면 해당 행으로 이동합니다.</p>
+        </div>
+        <div id="flow"></div>
+      </section>
+
+      <section class="lower-section" aria-labelledby="recommend-title">
+        <div class="section-heading">
+          <h2 id="recommend-title">비슷한 감성의 시</h2>
+          <p>감정 비율로 비교한 유사도입니다.</p>
+        </div>
+        <div id="recommendations"></div>
+      </section>
+    </section>
+
+    <section id="compare-view" class="tool-view" aria-labelledby="compare-title" hidden>
+      <div class="view-heading">
+        <h2 id="compare-title" tabindex="-1">15편 감정 비교</h2>
+        <p>감정별 비율을 비교하세요. 작품명을 누르면 해당 시를 읽을 수 있습니다.</p>
+      </div>
+      <div id="heatmap"></div>
+    </section>
+
+    <section id="input-view" class="tool-view" aria-labelledby="input-title" hidden>
+      <div class="view-heading">
+        <h2 id="input-title" tabindex="-1">내 시 분석</h2>
+        <p>본문을 입력하면 수록 작품에 적용한 감정 사전으로 분석합니다.</p>
+      </div>
+      <div class="input-layout">
+        <form id="input-form" class="input-form" novalidate>
+          <label for="custom-title">제목 <span>선택</span></label>
+          <input id="custom-title" name="title" maxlength="100" placeholder="시의 제목">
+          <label for="custom-poem">본문</label>
+          <textarea id="custom-poem" name="poem" rows="9" maxlength="12000" aria-describedby="input-help input-error" placeholder="행과 연을 살려 시를 입력하세요."></textarea>
+          <p id="input-help" class="secondary">입력한 본문은 이 브라우저에서 처리됩니다.</p>
+          <p id="input-error" role="alert" hidden></p>
+          <button type="submit" class="primary-button">분석하기</button>
+        </form>
+        <section id="input-result" aria-label="직접 입력 분석 결과">
+          <p class="empty-note">입력한 시의 감정 비율과 행별 근거를 여기에서 확인할 수 있습니다.</p>
+        </section>
+      </div>
+    </section>
+
+    <noscript><p class="empty-note">시 분석 화면을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame">
+      <h2>출처와 분석 기준</h2>
+      <p>작품별 채택 판본은 본문 아래에 표시합니다. 감정 비율은 사전에 등록한 시어의 등장 횟수로 계산합니다.</p>
+      <details>
+        <summary>감정 범주 정의 9개</summary>
+        <dl id="emotion-definitions"></dl>
+      </details>
+      <details>
+        <summary>수록 작품 출처 15편</summary>
+        <ul id="all-sources" class="source-list"></ul>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>
