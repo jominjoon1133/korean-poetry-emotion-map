@@ -21,11 +21,11 @@
           <p>한국 근대시의 시어와 감정을 읽습니다.</p>
         </div>
       </div>
-      <nav class="nav" aria-label="화면 선택">
-        <button type="button" data-view="read" aria-current="page">작품 읽기</button>
-        <button type="button" data-view="compare">15편 비교</button>
-        <button type="button" data-view="input">내 시 분석</button>
-        <button type="button" data-view="lab">분석과 검증</button>
+      <nav class="nav" aria-label="섹션 바로가기">
+        <a href="#collection-title">작품 읽기</a>
+        <a href="#compare-title">15편 비교</a>
+        <a href="#input-title">내 시 분석</a>
+        <a href="#lab-title">분석과 검증</a>
       </nav>
     </div>
   </header>
@@ -36,7 +36,7 @@
     <section id="read-view" aria-label="작품 읽기">
       <section class="collection" aria-labelledby="collection-title">
         <div class="collection-head">
-          <h2 id="collection-title">작품 목록 <span>15편</span></h2>
+          <h2 id="collection-title" tabindex="-1">작품 목록 <span>15편</span></h2>
           <div class="shelf-controls">
             <button id="previous-poem" type="button" aria-label="이전 작품">이전</button>
             <span id="shelf-position"></span>
@@ -46,7 +46,39 @@
         <div id="poem-shelf" class="poem-shelf" role="group" aria-label="수록 작품"></div>
       </section>
 
-      <div id="reading" class="reading"></div>
+      <div id="reading" class="reading">
+        <header class="poem-heading">
+          <h2 id="current-poem-title" tabindex="-1"></h2>
+          <p id="poem-meta" class="poem-meta"></p>
+        </header>
+        <aside class="analysis-summary" aria-label="분석 가중치와 감정 요약">
+          <section class="reading-weight" aria-labelledby="weight-title">
+            <h3 id="weight-title" tabindex="-1">분석 가중치</h3>
+            <div class="weight-controls">
+              <label for="lex-weight">사전 반영 비율</label>
+              <output id="weight-output" for="lex-weight"></output>
+              <input type="range" id="lex-weight" min="0" max="100" step="1" value="100" aria-describedby="weight-help">
+            </div>
+            <div class="choice-group weight-presets" role="group" aria-label="가중치 프리셋">
+              <button type="button" data-weight="100" aria-pressed="true">사전 100%</button>
+              <button type="button" data-weight="40" aria-pressed="false">사전 40% · 해석 60%</button>
+              <button type="button" data-weight="0" aria-pressed="false">해석 100%</button>
+            </div>
+            <p id="weight-help" class="secondary">밑줄과 행별 감지 횟수는 사전 기준입니다.</p>
+          </section>
+          <div id="reading-summary"></div>
+          <div id="reading-interpretation"></div>
+        </aside>
+        <article id="poem-body" class="poem-body" aria-labelledby="current-poem-title"></article>
+      </div>
+
+      <section class="lower-section" aria-labelledby="evidence-title">
+        <div class="section-heading">
+          <h2 id="evidence-title" tabindex="-1">최종 분석 다이어그램</h2>
+          <p>시어 → 감정 → 주제. 행 번호를 누르면 해당 원문 근거가 열립니다.</p>
+        </div>
+        <div id="evidence-diagram"></div>
+      </section>
 
       <div class="study-grid">
         <section class="lower-section" aria-labelledby="profile-title">
@@ -60,19 +92,11 @@
         <section class="lower-section" aria-labelledby="flow-title">
           <div class="section-heading">
             <h2 id="flow-title">행별 감정 흐름</h2>
-            <p id="flow-caption">막대를 선택하면 해당 행의 감지 근거가 열립니다.</p>
+            <p id="flow-caption">사전 감지 횟수입니다. 막대를 누르면 해당 행의 근거가 열립니다.</p>
           </div>
           <div id="flow"></div>
         </section>
       </div>
-
-      <section class="lower-section" aria-labelledby="evidence-title">
-        <div class="section-heading">
-          <h2 id="evidence-title" tabindex="-1">시어에서 주제까지</h2>
-          <p>시어는 사전으로 감지하고, 주제와 행 해석은 원문을 읽고 작성했습니다.</p>
-        </div>
-        <div id="evidence-diagram"></div>
-      </section>
 
       <section class="lower-section" aria-labelledby="recommend-title">
         <div class="section-heading">
@@ -81,26 +105,64 @@
         </div>
         <div id="recommendations"></div>
       </section>
+
+      <section class="lower-section" id="art-section" aria-labelledby="art-title">
+        <div class="section-heading">
+          <h2 id="art-title" tabindex="-1">감정 이미지</h2>
+          <p id="art-mode"></p>
+        </div>
+        <div class="art-layout">
+          <canvas id="art-canvas" width="800" height="660" role="img">감정 비율에서 만든 시화입니다.</canvas>
+          <div>
+            <p id="art-rule" class="secondary"></p>
+            <ul id="art-legend" class="legend" aria-label="시화에 반영된 감정"></ul>
+            <button id="art-save" class="primary-button" type="button">PNG 저장</button>
+            <details class="art-tools">
+              <summary>이미지 프롬프트와 가져오기</summary>
+              <label for="art-prompt">작품의 구절과 감정 비율을 반영한 프롬프트</label>
+              <textarea id="art-prompt" rows="7" readonly></textarea>
+              <div class="choice-group">
+                <button id="art-copy" type="button">프롬프트 복사</button>
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a>
+              </div>
+              <label for="art-upload">만든 이미지 가져오기 (PNG, JPEG, WebP)</label>
+              <input id="art-upload" type="file" accept="image/png,image/jpeg,image/webp">
+              <figure id="art-imported" hidden>
+                <img id="art-import" alt="외부 도구에서 만든 감정 이미지">
+                <figcaption id="art-import-caption" class="secondary"></figcaption>
+              </figure>
+            </details>
+            <p id="art-status" role="status"></p>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <section id="compare-view" class="tool-view" aria-labelledby="compare-title" hidden>
+    <section class="tool-view" aria-labelledby="compare-title">
       <div class="view-heading">
         <h2 id="compare-title" tabindex="-1">15편 감정 비교</h2>
         <p>감정별 비율을 비교하세요. 작품명을 누르면 해당 시를 읽을 수 있습니다.</p>
       </div>
-      <div class="compare-controls" role="group" aria-label="비교 방식">
-        <button type="button" data-comparison="map" aria-pressed="true">PCA 감정 지도</button>
-        <button type="button" data-comparison="heatmap" aria-pressed="false">전체 히트맵</button>
+      <div class="section-links">
+        <p id="compare-mode" class="secondary"></p>
+        <a href="#weight-title">가중치 조절</a>
       </div>
-      <p id="compare-mode" class="secondary"></p>
-      <div id="pca-map"></div>
-      <div id="heatmap" hidden></div>
+      <div class="compare-grid">
+        <section class="comparison-panel" aria-labelledby="map-title">
+          <h3 id="map-title">PCA 감정 지도</h3>
+          <div id="pca-map"></div>
+        </section>
+        <section class="comparison-panel" aria-labelledby="heatmap-title">
+          <h3 id="heatmap-title">전체 히트맵</h3>
+          <div id="heatmap"></div>
+        </section>
+      </div>
     </section>
 
-    <section id="input-view" class="tool-view" aria-labelledby="input-title" hidden>
+    <section class="tool-view" aria-labelledby="input-title">
       <div class="view-heading">
         <h2 id="input-title" tabindex="-1">내 시 분석</h2>
-        <p>본문을 입력하면 수록 작품에 적용한 감정 사전으로 분석합니다.</p>
+        <p>직접 입력한 시는 수록 작품과 같은 감정 사전으로 분석합니다. 추천도 사전 100% 기준입니다.</p>
       </div>
       <div class="input-layout">
         <form id="input-form" class="input-form" novalidate>
@@ -118,23 +180,16 @@
       </div>
     </section>
 
-    <section id="lab-view" class="tool-view" aria-labelledby="lab-title" hidden>
+    <section class="tool-view" aria-labelledby="lab-title">
       <div class="view-heading">
         <h2 id="lab-title" tabindex="-1">분석과 검증</h2>
-        <p>사전의 계산과 원문을 읽은 해석을 비교합니다. <a href="#context-title">감정 오탐 비교로 이동</a></p>
+        <p>사전의 계산과 원문을 읽은 해석을 비교합니다.</p>
       </div>
-      <section class="lower-section" aria-labelledby="weight-title">
-        <div class="section-heading"><h3 id="weight-title">분석 가중치</h3><p id="weight-poem"></p></div>
-        <p id="weight-help">양쪽 점수를 정규화해 섞습니다. 원문의 밑줄과 행별 감지 횟수는 사전 결과를 보여줍니다.</p>
-        <div class="weight-controls">
-          <label for="lex-weight">사전 반영 비율</label>
-          <output id="weight-output" for="lex-weight"></output>
-          <input type="range" id="lex-weight" min="0" max="100" step="1" value="100" aria-describedby="weight-help">
-        </div>
-        <div class="choice-group" role="group" aria-label="가중치 프리셋">
-          <button type="button" data-weight="100">사전 100%</button>
-          <button type="button" data-weight="40">사전 40% · 해석 60%</button>
-          <button type="button" data-weight="0">해석 100%</button>
+      <section class="lower-section" aria-labelledby="weight-results-title">
+        <div class="section-heading"><h3 id="weight-results-title">사전·해석 비율 비교</h3><p id="weight-poem"></p></div>
+        <div class="section-links">
+          <p class="secondary">사전과 해석 점수를 정규화한 뒤 설정한 비율로 합칩니다.</p>
+          <a href="#weight-title">가중치 조절</a>
         </div>
         <div id="weight-results"></div>
       </section>
@@ -149,36 +204,6 @@
         <div id="context-results"></div>
       </section>
     </section>
-
-    <dialog id="art-dialog" aria-labelledby="art-title">
-      <div class="dialog-heading">
-        <h2 id="art-title">감정 이미지</h2>
-        <form method="dialog"><button class="text-button" type="submit" autofocus>닫기</button></form>
-      </div>
-      <p id="art-mode" class="secondary"></p>
-      <div class="choice-group" role="group" aria-label="그림 만들기 방식">
-        <button type="button" data-art="canvas" aria-pressed="true">브라우저 시화</button>
-        <button type="button" data-art="prompt" aria-pressed="false">이미지 프롬프트</button>
-      </div>
-      <section id="art-canvas-view" aria-label="브라우저 시화">
-        <canvas id="art-canvas" width="800" height="660" role="img">감정 비율에서 만든 시화입니다.</canvas>
-        <p id="art-rule" class="secondary"></p>
-        <ul id="art-legend" class="legend" aria-label="시화에 반영된 감정"></ul>
-        <button id="art-save" class="primary-button" type="button">PNG 저장</button>
-      </section>
-      <section id="art-prompt-view" aria-label="외부 이미지 프롬프트" hidden>
-        <label for="art-prompt">작품의 구절과 감정 비율을 반영한 프롬프트</label>
-        <textarea id="art-prompt" rows="7" readonly></textarea>
-        <div class="choice-group">
-          <button id="art-copy" type="button">프롬프트 복사</button>
-          <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a>
-        </div>
-        <label for="art-upload">만든 이미지 가져오기 (PNG, JPEG, WebP)</label>
-        <input id="art-upload" type="file" accept="image/png,image/jpeg,image/webp">
-        <img id="art-import" alt="외부 도구에서 만든 감정 이미지" hidden>
-      </section>
-      <p id="art-status" role="status"></p>
-    </dialog>
 
     <noscript><p class="empty-note">시 분석 화면을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
   </main>
