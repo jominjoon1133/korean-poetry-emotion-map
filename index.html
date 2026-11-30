@@ -118,14 +118,15 @@
             <ul id="art-legend" class="legend" aria-label="시화에 반영된 감정"></ul>
             <button id="art-save" class="primary-button" type="button">PNG 저장</button>
             <details class="art-tools">
-              <summary>이미지 프롬프트와 가져오기</summary>
-              <label for="art-prompt">작품의 구절과 감정 비율을 반영한 프롬프트</label>
+              <summary>외부 AI로 시화 만들기</summary>
+              <p class="secondary">프롬프트를 복사해 Gemini에 붙여 넣고, 만든 시화를 저장해 아래에서 불러오세요.</p>
+              <label for="art-prompt">시화 제작용 프롬프트</label>
               <textarea id="art-prompt" rows="7" readonly></textarea>
               <div class="choice-group">
                 <button id="art-copy" type="button">프롬프트 복사</button>
                 <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a>
               </div>
-              <label for="art-upload">만든 이미지 가져오기 (PNG, JPEG, WebP)</label>
+              <label for="art-upload">완성한 시화 불러오기 (PNG, JPEG, WebP)</label>
               <input id="art-upload" type="file" accept="image/png,image/jpeg,image/webp">
               <figure id="art-imported" hidden>
                 <img id="art-import" alt="외부 도구에서 만든 감정 이미지">

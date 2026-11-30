@@ -7,7 +7,7 @@ const motifKinds = {
   window: 'window', king: 'stars', boat: 'boat', comfort: 'river', nongae: 'flower',
 };
 const shapeNames = {
-  whiskers: '휘어진 수염 선', flower: '꽃잎 형태', hill: '겹친 능선', stars: '달과 별',
+  whiskers: '휘어진 수염', flower: '꽃잎', hill: '겹친 능선', stars: '달과 별',
   well: '물결이 이는 우물', window: '유리창의 틀', river: '굽은 물결', boat: '돛과 물결',
 };
 
@@ -84,12 +84,12 @@ export function describeArt(poem, result) {
     .filter(item => item.value > 0).sort((a, b) => b.value - a.value);
   const colorText = palette.map(item => item.name + ' ' + percentage(item.value)).join(', ');
   return { kind, material, verse, palette,
-    rule: '원문의 소재는 ' + material.join(' · ') + '입니다. 시화에는 ' + shapeNames[kind] +
-      ' 형태를 썼으며, 감정 비율에 따라 색 번짐의 크기와 농도가 달라집니다.',
-    prompt: '한국 근대시 「' + poem.title + '」(' + poem.poet + ')를 읽고 가로형 시화 한 장을 그려 주세요.\n' +
-      '시구: “' + verse + '”\n주제: ' + poem.theme + '\n소재: ' + material.join(', ') +
-      '\n감정과 비율: ' + (colorText || '감지 없음') +
-      '\n따뜻한 종이 위의 옅은 먹 번짐과 간결한 선으로 표현하고, 작품을 읽는 데 방해가 되는 글자와 장식은 생략해 주세요.',
+    rule: '시에서 고른 소재는 ' + material.join(', ') + '입니다. 그림의 중심은 ' + shapeNames[kind] +
+      '입니다. 비율이 높은 감정일수록 색이 넓고 진하게 번집니다.',
+    prompt: '아래 시구와 주제를 바탕으로 가로형 시화 한 장을 그려 주세요.\n' +
+      '작품: ' + poem.poet + '의 「' + poem.title + '」\n시구: “' + verse + '”\n주제: ' + poem.theme +
+      '\n소재: ' + material.join(', ') + '\n감정 비율: ' + (colorText || '감지 없음') +
+      '\n따뜻한 색의 종이에 옅은 먹 번짐과 간결한 선으로 그려 주세요. 장식용 글자는 넣지 말아 주세요.',
   };
 }
 
